@@ -14,7 +14,8 @@ Công cụ Text-to-Speech chạy local giúp nghe tiểu thuyết, truyện dài
 
 ## Cài đặt & Chạy trên máy (Windows / macOS / Linux)
 
-Yêu cầu: **Python 3.10+** (khi cài trên Windows, nhớ tick **"Add python.exe to PATH"**).
+Yêu cầu: **Python 3.10 – 3.12** (khuyến nghị **Python 3.12**).
+> **Lưu ý nếu máy đang dùng Python 3.14 / 3.15**: Các thư viện AI (`vieneu`, `onnxruntime`, `pymupdf`) chưa hỗ trợ Python 3.14/3.15. Khi chạy `run.bat`, script sẽ tự động tìm Python 3.12 trên máy hoặc tự cài Python 3.12 song song qua `winget` (không làm hỏng Python 3.15 hiện tại).
 
 ### Cách dễ nhất (Windows — không cần tự gõ lệnh `pip`)
 1. Tải repo về (bấm **Code → Download ZIP** rồi giải nén, hoặc `git clone`).
