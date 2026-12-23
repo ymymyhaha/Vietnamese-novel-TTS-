@@ -14,21 +14,21 @@ Công cụ Text-to-Speech chạy local giúp nghe tiểu thuyết, truyện dài
 
 ## Cài đặt & Chạy trên máy (Windows / macOS / Linux)
 
-Yêu cầu: **Python 3.10+**
+Yêu cầu: **Python 3.10+** (khi cài trên Windows, nhớ tick **"Add python.exe to PATH"**).
 
+### Cách dễ nhất (Windows — không cần tự gõ lệnh `pip`)
+1. Tải repo về (bấm **Code → Download ZIP** rồi giải nén, hoặc `git clone`).
+2. Double-click vào **`run.bat`**.
+   - Ở lần chạy đầu tiên, `run.bat` sẽ tự tạo môi trường `.venv`, tự gọi `python -m pip` (hoặc `ensurepip`) để cài toàn bộ thư viện trong `requirements.txt`, rồi tự mở trình duyệt tại `http://127.0.0.1:8765`.
+
+### Cách cài thủ công qua Terminal
 ```bash
-git clone <link-repo-cua-ban>
-cd novel-tts-reader
-pip install -r requirements.txt
+git clone https://github.com/ymymyhaha/Vietnamese-novel-TTS-.git
+cd Vietnamese-novel-TTS-
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --host 127.0.0.1 --port 8765
 ```
-
-Chạy ứng dụng:
-- **Windows**: Double-click `run.bat`
-- **Terminal**:
-  ```bash
-  python -m uvicorn app:app --host 127.0.0.1 --port 8765
-  ```
-Sau đó mở trình duyệt tại: `http://127.0.0.1:8765`
+*(Nếu trên Windows không nhận lệnh `pip` hoặc `python`, hãy thử `py -3 -m pip install -r requirements.txt` và `py -3 -m uvicorn app:app --host 127.0.0.1 --port 8765`).*
 
 *(Lần chạy đầu tiên, `vieneu` sẽ tự tải model VieNeu-TTS v3 Turbo về máy).*
 
