@@ -177,3 +177,9 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 async def serve_index():
     """Serve the main audiobook reader page."""
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    """Silence browser /favicon.ico 404 requests."""
+    return Response(status_code=204)
