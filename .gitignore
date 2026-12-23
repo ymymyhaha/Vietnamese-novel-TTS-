@@ -1,0 +1,17 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Audio caches & generated exports
+.cache/
+*.wav
+*.mp3
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,7 @@
+fastapi>=0.115.0
+uvicorn>=0.32.0
+vieneu>=3.9.0
+pymupdf>=1.24.0
+python-multipart>=0.0.12
+soundfile>=0.12.1
+numpy>=1.26.0

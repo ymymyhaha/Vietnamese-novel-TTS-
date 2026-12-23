@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kể Chuyện AI — Đọc Tiểu Thuyết Tiếng Việt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="theme-night">
+  <div class="app-shell">
+    <!-- Left Sidebar: Import, Chapters, Library -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">📖</div>
+        <div>
+          <h1>Kể Chuyện AI</h1>
+          <p>Giọng đọc tiểu thuyết truyền cảm</p>
+        </div>
+      </div>
+
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" data-tab="import">Nhập truyện</button>
+        <button class="tab-btn" data-tab="chapters">Mục lục (<span id="chapter-count">0</span>)</button>
+        <button class="tab-btn" data-tab="library">Tủ sách (<span id="library-count">0</span>)</button>
+      </div>
+
+      <!-- Import Tab -->
+      <div class="tab-panel active" id="tab-import">
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="file-input" accept=".pdf,.txt,.md" hidden />
+          <div class="drop-icon">📄</div>
+          <p class="drop-title">Kéo thả file PDF hoặc TXT</p>
+          <p class="drop-sub">Hoặc bấm để chọn file tiểu thuyết từ máy</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="choose-file-btn">Chọn file</button>
+        </div>
+
+        <div class="divider"><span>hoặc dán đoạn văn dài</span></div>
+
+        <div class="paste-box">
+          <input type="text" id="paste-title" class="input" placeholder="Tên truyện / chương (tùy chọn)" />
+          <textarea id="paste-text" class="textarea" rows="7" placeholder="Dán nội dung tiểu thuyết hoặc truyện dài vào đây..."></textarea>
+          <div class="paste-actions">
+            <button type="button" class="btn btn-primary" id="parse-text-btn">Đưa vào trình đọc</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="load-sample-btn">Thử truyện mẫu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapters Tab -->
+      <div class="tab-panel" id="tab-chapters">
+        <div class="list-container" id="chapter-list">
+          <p class="empty-hint">Chưa có mục lục. Hãy nhập file PDF hoặc văn bản.</p>
+        </div>
+      </div>
+
+      <!-- Library Tab -->
+      <div class="tab-panel" id="tab-library">
+        <div class="list-container" id="library-list">
+          <p class="empty-hint">Tủ sách trống.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Reader Area -->
+    <main class="reader-main">
+      <header class="reader-header">
+        <div class="header-left">
+          <button class="icon-btn mobile-only" id="toggle-sidebar-btn" title="Mở menu">☰</button>
+          <div>
+            <h2 id="book-title">Chưa mở truyện</h2>
+            <p class="chapter-subtitle" id="current-chapter-label">Nhập file PDF hoặc dán văn bản để bắt đầu nghe</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-ghost btn-sm" id="theme-toggle-btn" title="Đổi giao diện Đêm / Giấy ấm">🌙 Đêm</button>
+          <button class="btn btn-secondary btn-sm" id="export-mp3-btn" disabled title="Tải xuống WAV chương đang nghe">⬇ Tải WAV chương</button>
+        </div>
+      </header>
+
+      <div class="progress-strip">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <section class="reader-content" id="reader-content">
+        <div class="welcome-card" id="welcome-card">
+          <div class="welcome-badge">🎙️ VieNeu-TTS v3 Turbo (48kHz Local)</div>
+          <h3>Nghe tiểu thuyết như sách nói</h3>
+          <p>Hỗ trợ file <strong>PDF</strong>, <strong>TXT</strong> hoặc dán trực tiếp đoạn văn dài. Hệ thống tự động tách chương, làm sạch ngắt dòng PDF và đọc với giọng kể chuyện truyền cảm.</p>
+          <div class="welcome-actions">
+            <button class="btn btn-primary" id="welcome-sample-btn">Nghe thử truyện mẫu ngay</button>
+            <button class="btn btn-secondary" id="welcome-upload-btn">Nhập file PDF / TXT</button>
+          </div>
+        </div>
+        <div class="chunks-flow" id="chunks-flow"></div>
+      </section>
+
+      <!-- Floating / Bottom Audiobook Player -->
+      <footer class="player-bar">
+        <div class="player-controls-row">
+          <div class="playback-buttons">
+            <button class="icon-btn" id="prev-btn" title="Đoạn trước (←)" disabled>⏮</button>
+            <button class="play-btn" id="play-pause-btn" title="Phát / Tạm dừng (Space)" disabled>▶</button>
+            <button class="icon-btn" id="next-btn" title="Đoạn tiếp theo (→)" disabled>⏭</button>
+          </div>
+
+          <div class="player-status">
+            <div class="status-top">
+              <span id="status-text">Sẵn sàng</span>
+              <span id="chunk-counter">0 / 0</span>
+            </div>
+            <input type="range" id="seek-slider" min="0" max="0" value="0" disabled />
+          </div>
+
+          <div class="player-toggles">
+            <button class="btn btn-ghost btn-sm active" id="autoscroll-btn" title="Tự động cuộn theo giọng đọc">Cuộn: Bật</button>
+            <select id="sleep-timer" class="select-sm" title="Hẹn giờ tắt">
+              <option value="0">⏱ Hẹn giờ: Tắt</option>
+              <option value="15">⏱ 15 phút</option>
+              <option value="30">⏱ 30 phút</option>
+              <option value="60">⏱ 60 phút</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="voice-studio-row">
+          <div class="control-group">
+            <label for="preset-select">Giọng đọc VieNeu</label>
+            <select id="preset-select" class="select"></select>
+          </div>
+
+          <div class="control-group">
+            <label for="rate-slider">Tốc độ đọc: <span id="rate-val">0.95x</span></label>
+            <input type="range" id="rate-slider" min="0.75" max="1.50" step="0.05" value="0.95" />
+          </div>
+
+          <div class="control-group">
+            <label for="pitch-slider">Biểu cảm: <span id="pitch-val">0.78</span></label>
+            <input type="range" id="pitch-slider" min="0.40" max="1.10" step="0.05" value="0.78" />
+          </div>
+
+          <div class="control-group">
+            <label for="pause-slider">Nghỉ đoạn: <span id="pause-val">650ms</span></label>
+            <input type="range" id="pause-slider" min="150" max="1500" step="50" value="650" />
+          </div>
+
+          <div class="control-group">
+            <label for="font-slider">Cỡ chữ: <span id="font-val">19px</span></label>
+            <input type="range" id="font-slider" min="15" max="26" step="1" value="19" />
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <audio id="audio-player" preload="auto"></audio>
+  <script src="/static/app.js"></script>
+</body>
+</html>
